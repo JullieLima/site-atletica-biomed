@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  IDENTIDADE VISUAL — A.A.A.B.U. (Sene Design)
+  Paleta oficial: preto #151314 · verde #40B93C · roxo #4A3B91
+  apoio: roxo profundo #2A2454 · terracota #C15C26 · prata #BBBDBB
+  Valores em "R G B" para o Tailwind aceitar opacidade (ex.: bg-brand/20).
+*/
+:root {
+  --bg: 21 19 20;          /* preto  #151314 */
+  --surface: 29 27 30;     /* superfície discreta, quase preto */
+  --line: 48 45 54;        /* linhas finas */
+  --brand: 64 185 60;      /* verde  #40B93C */
+  --brand-ink: 21 19 20;   /* texto sobre o verde */
+  --accent: 193 92 38;     /* terracota #C15C26 */
+  --violet: 74 59 145;     /* roxo   #4A3B91 */
+  --violet-deep: 42 36 84; /* roxo profundo #2A2454 */
+  --ink: 244 244 244;
+  --muted: 187 189 187;    /* prata  #BBBDBB */
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-bg font-body text-ink antialiased;
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-page px-6 sm:px-8;
+  }
+  .section {
+    @apply py-16 sm:py-24;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-brand;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  }
+  .btn-sm {
+    @apply px-4 py-2 text-xs;
+  }
+  .btn-primary {
+    @apply btn bg-brand text-brand-ink hover:brightness-110;
+  }
+  .btn-ghost {
+    @apply btn border border-line text-ink hover:border-brand hover:text-brand;
+  }
+  .card {
+    @apply rounded-2xl bg-surface p-6;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-bg px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-brand focus:outline-none;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium text-muted;
+  }
+}
