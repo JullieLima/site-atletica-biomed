@@ -208,12 +208,12 @@ export default function ResourceManager({
       <ul className="mt-8 divide-y divide-line">
         {rows.length === 0 && <li className="py-6 text-sm text-muted">{emptyText}</li>}
         {rows.map((r) => (
-          <li key={r.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
             <div className="min-w-0">
               <p className="truncate font-medium">{itemTitle(r)}</p>
               {itemSub && <p className="truncate text-xs text-muted">{itemSub(r)}</p>}
             </div>
-            <div className="flex flex-wrap gap-2 sm:shrink-0">
+            <div className="flex shrink-0 gap-2">
               <button className="btn-ghost btn-sm" onClick={() => startEdit(r)}>
                 Editar
               </button>

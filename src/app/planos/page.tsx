@@ -11,7 +11,7 @@ export default async function PlanosPage() {
     <>
       <PageHero title="Planos e benefícios" subtitle="Escolha como você quer participar da A.A.A.B.U." />
       <section className="container-page section">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {plans.map((p) => (
             <PlanCard key={p.id} p={p} />
           ))}

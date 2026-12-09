@@ -80,7 +80,7 @@ export default async function HomePage() {
       {/* PLANOS */}
       <section className="container-page section pt-0">
         <SectionHeading title="Planos e benefícios" href="/planos" linkLabel="Comparar planos" />
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {plans.map((p) => (
             <PlanCard key={p.id} p={p} />
           ))}

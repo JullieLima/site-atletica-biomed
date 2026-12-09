@@ -1,9 +1,8 @@
 [build]
   command = "npm run build"
-  publish = ".next"
 
 [build.environment]
   NODE_VERSION = "20"
 
-# O Netlify detecta o Next.js automaticamente (OpenNext adapter).
-# Não é necessário configurar plugin manualmente.
+# O Netlify detecta o Next.js automaticamente e define a pasta de publicação.
+# Não é preciso configurar plugin nem "publish" manualmente.

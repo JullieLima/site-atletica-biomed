@@ -31,6 +31,18 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
+const TocList = () => (
+  <ul className="space-y-2 text-sm text-muted">
+    {toc.map(([id, label]) => (
+      <li key={id}>
+        <a href={`#${id}`} className="transition hover:text-ink">
+          {label}
+        </a>
+      </li>
+    ))}
+  </ul>
+);
+
 const List = ({ items }: { items: string[] }) => (
   <ul className="list-disc space-y-1.5 pl-5">
     {items.map((i) => (
@@ -49,16 +61,18 @@ export default function TermosPage() {
 
       <div className="container-page section grid gap-12 lg:grid-cols-[16rem_1fr]">
         <nav aria-label="Índice" className="lg:sticky lg:top-24 lg:self-start">
-          <p className="eyebrow mb-3">Nesta página</p>
-          <ul className="space-y-2 text-sm text-muted">
-            {toc.map(([id, label]) => (
-              <li key={id}>
-                <a href={`#${id}`} className="transition hover:text-ink">
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
+          {/* Celular e tablet: índice recolhido */}
+          <details className="rounded-xl bg-surface px-4 py-3 lg:hidden">
+            <summary className="cursor-pointer text-sm font-semibold">Índice da página</summary>
+            <div className="mt-3">
+              <TocList />
+            </div>
+          </details>
+          {/* Computador: índice fixo ao lado */}
+          <div className="hidden lg:block">
+            <p className="eyebrow mb-3">Nesta página</p>
+            <TocList />
+          </div>
         </nav>
 
         <div className="max-w-3xl space-y-12">

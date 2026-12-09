@@ -4,10 +4,10 @@ import { footerExplore, footerMembers, site, whatsappLink } from "@/lib/site";
 export default function Footer() {
   return (
     <footer className="mt-12 bg-surface">
-      <div className="container-page grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 sm:py-16 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:gap-12">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo-biomedicina-uniube.png" alt={site.name} className="h-32 w-auto" />
+          <img src="/brand/logo-biomedicina-uniube.png" alt={site.name} className="h-28 w-auto sm:h-32" />
           <p className="mt-5 max-w-xs text-sm text-muted">
             Esporte, integração e pertencimento para a comunidade de Biomedicina da {site.university}.
           </p>
