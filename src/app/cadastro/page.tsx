@@ -59,11 +59,20 @@ function CadastroForm() {
     setLoading(false);
 
     if (err || !data.user || data.user.identities?.length === 0) {
-      setError(
-        err?.message?.toLowerCase().includes("password")
-          ? "A senha precisa ter pelo menos 6 caracteres."
-          : "Não foi possível concluir. Se você já tem conta, use a opção Entrar."
-      );
+      const message = err?.message?.toLowerCase() ?? "";
+      if (message.includes("password")) {
+        setError("A senha precisa ter pelo menos 6 caracteres.");
+      } else if (message.includes("rate limit") || message.includes("too many")) {
+        setError("Muitas tentativas. Aguarde alguns minutos e tente novamente.");
+      } else if (message.includes("email") && (message.includes("invalid") || message.includes("valid"))) {
+        setError("Informe um e-mail válido.");
+      } else if (data.user?.identities?.length === 0) {
+        setError("Este e-mail já está cadastrado. Use a opção Entrar ou recuperar sua senha.");
+      } else if (err?.message) {
+        setError(`Não foi possível concluir o cadastro: ${err.message}`);
+      } else {
+        setError("Não foi possível concluir o cadastro. Tente novamente.");
+      }
       return;
     }
 

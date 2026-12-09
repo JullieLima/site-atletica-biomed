@@ -296,6 +296,29 @@ insert into public.modalities (name, description, sort_order)
 select 'Vôlei feminino', 'Equipe feminina de vôlei da A.A.A.B.U.', 1
 where not exists (select 1 from public.modalities where name = 'Vôlei feminino');
 
+-- Reconcilia contas já existentes no Authentication que ficaram sem perfil.
+-- Seguro para executar novamente e não altera perfis existentes.
+insert into public.profiles (
+  id, email, nome, telefone, ra, periodo, plano_slug, forma_pagamento, consentimento_em
+)
+select
+  u.id,
+  u.email,
+  coalesce(u.raw_user_meta_data->>'nome', 'Associado'),
+  u.raw_user_meta_data->>'telefone',
+  u.raw_user_meta_data->>'ra',
+  u.raw_user_meta_data->>'periodo',
+  u.raw_user_meta_data->>'plano_slug',
+  u.raw_user_meta_data->>'forma_pagamento',
+  case
+    when u.raw_user_meta_data->>'consentimento' = 'true' then u.created_at
+    else null
+  end
+from auth.users u
+left join public.profiles p on p.id = u.id
+where p.id is null
+on conflict (id) do nothing;
+
 -- ---------- Como virar admin ----------
 -- Crie sua conta pelo site e rode (trocando o e-mail):
 --   update public.profiles set is_admin = true, status = 'ativo'
