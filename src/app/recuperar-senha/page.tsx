@@ -20,11 +20,15 @@ export default function RecuperarSenhaPage() {
       redirectTo: `${window.location.origin}/redefinir-senha`,
     });
     setLoading(false);
-    // Limite de envios do Supabase: avisa em vez de fingir que deu certo
-    if (err && /rate limit|too many|seconds/i.test(err.message)) {
-      return setError("Muitos pedidos seguidos. Aguarde alguns minutos e tente de novo.");
+    if (err) {
+      console.error("Falha ao enviar o e-mail de recuperação:", err.message);
+      return setError(
+        /rate limit|too many|seconds/i.test(err.message)
+          ? "Muitos pedidos seguidos. Aguarde alguns minutos e tente de novo."
+          : "Não foi possível enviar o e-mail agora. Tente de novo mais tarde ou fale com a atlética pelo WhatsApp."
+      );
     }
-    // Resposta neutra: não revela se o e-mail tem cadastro
+    // E-mail sem cadastro também cai aqui (o Supabase não avisa): resposta neutra
     setSent(true);
   }
 
