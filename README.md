@@ -41,9 +41,10 @@ Sem o Supabase configurado o site abre, mas cadastro, login e painel não funcio
 1. Crie um projeto em supabase.com.
 2. **SQL Editor** → cole todo o `supabase/schema.sql` → Run. Ele cria tabelas, regras de segurança, o bucket de fotos `media`, os 4 planos e a modalidade Vôlei feminino. Pode rodar de novo sem problema.
 3. **Project Settings → API**: copie `Project URL` e `anon public key` para o `.env.local`.
-4. **Authentication → URL Configuration**: em *Site URL* coloque a URL do Netlify e adicione `http://localhost:3000` e `http://localhost:3000/redefinir-senha` em *Redirect URLs*. Para produção, adicione também `https://SEU-SITE.netlify.app/redefinir-senha` (ou o domínio próprio usado no site).
+4. **Authentication → URL Configuration**: em *Site URL* coloque `https://aaabiomeduniube.netlify.app` e adicione `http://localhost:3000`, `http://localhost:3000/redefinir-senha` e `https://aaabiomeduniube.netlify.app/redefinir-senha` em *Redirect URLs*. Inclua também o domínio próprio, se houver.
 5. **Authentication → Providers → Email**: se quiser que o associado entre logo após o cadastro, desligue *Confirm email*. Ligado, a pessoa precisa confirmar o e-mail antes do primeiro login (mais seguro).
-6. Crie a sua conta pelo site (`/cadastro`) e rode no SQL Editor, trocando o e-mail:
+6. Para recuperação de senha, configure um provedor SMTP em **Authentication → SMTP Settings**. O serviço de e-mail padrão do Supabase tem restrições de envio e pode não entregar mensagens para todos os endereços. Verifique também o limite de envio e a caixa de spam.
+7. Crie a sua conta pelo site (`/cadastro`) e rode no SQL Editor, trocando o e-mail:
 
 ```sql
 update public.profiles set is_admin = true, status = 'ativo'
@@ -51,6 +52,7 @@ where email = 'seu@email.com';
 ```
 
 Repita para cada pessoa da diretoria que será administradora.
+Depois que houver um administrador inicial, a diretoria pode conceder ou remover acesso administrativo na aba **Associados** do painel. Para aplicar essa função ao banco já existente, rode novamente `supabase/schema.sql` no SQL Editor.
 
 ## 3. Como o associado entra (fluxo)
 

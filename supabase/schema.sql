@@ -177,6 +177,44 @@ $$;
 grant execute on function public.admin_activate_member(uuid) to authenticated;
 grant execute on function public.admin_deactivate_member(uuid) to authenticated;
 
+-- Administra o papel de administrador sem conceder UPDATE direto em profiles
+create or replace function public.admin_set_member_admin(p_member uuid, p_make_admin boolean)
+returns void
+language plpgsql
+security definer set search_path = public
+as $$
+declare
+  admin_count int;
+begin
+  if not public.is_admin() then
+    raise exception 'Sem permissão';
+  end if;
+  if p_member = auth.uid() then
+    raise exception 'Não é possível alterar o próprio acesso administrativo';
+  end if;
+  if p_make_admin is null then
+    raise exception 'Informe se o associado deve ser administrador';
+  end if;
+
+  perform pg_advisory_xact_lock(684221);
+
+  if not exists (select 1 from public.profiles where id = p_member) then
+    raise exception 'Associado não encontrado';
+  end if;
+  if not p_make_admin then
+    select count(*) into admin_count from public.profiles where is_admin;
+    if admin_count <= 1 then
+      raise exception 'O painel precisa manter pelo menos um administrador';
+    end if;
+  end if;
+
+  update public.profiles set is_admin = p_make_admin where id = p_member;
+end;
+$$;
+
+revoke all on function public.admin_set_member_admin(uuid, boolean) from public, anon;
+grant execute on function public.admin_set_member_admin(uuid, boolean) to authenticated;
+
 -- ---------- Segurança (RLS) ----------
 alter table public.modalities   enable row level security;
 alter table public.plans        enable row level security;

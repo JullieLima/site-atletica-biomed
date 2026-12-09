@@ -36,14 +36,24 @@ const waDigits = (tel: string | null) => {
 export default function MembersManager() {
   const [members, setMembers] = useState<Member[]>([]);
   const [plans, setPlans] = useState<Plan[]>([]);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [filter, setFilter] = useState<(typeof filters)[number]>("pendente");
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const sb = getSupabase();
     if (!sb) return;
-    const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: false });
+    const [{ data, error }, { data: userData, error: userError }] = await Promise.all([
+      sb.from("profiles").select("*").order("created_at", { ascending: false }),
+      sb.auth.getUser(),
+    ]);
+    if (error || userError) {
+      setMsg(error?.message ?? userError?.message ?? "Não foi possível carregar os associados.");
+      return;
+    }
+    setCurrentUserId(userData.user?.id ?? null);
     setMembers((data as Member[]) ?? []);
   }, []);
 
@@ -71,12 +81,38 @@ export default function MembersManager() {
     load();
   }
 
+  async function toggleAdmin(member: Member) {
+    const makeAdmin = !member.is_admin;
+    const action = makeAdmin ? "tornar administrador" : "remover o acesso administrativo de";
+    if (!window.confirm(`Deseja ${action} ${member.nome ?? member.email ?? "este associado"}?`)) return;
+
+    const sb = getSupabase();
+    if (!sb) return;
+    setMsg(null);
+    setBusyId(member.id);
+    try {
+      const { error } = await sb.rpc("admin_set_member_admin", {
+        p_member: member.id,
+        p_make_admin: makeAdmin,
+      });
+      if (error) {
+        setMsg(error.message);
+        return;
+      }
+      await load();
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : "Não foi possível atualizar o acesso administrativo.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   const planName = (slug: string | null) => plans.find((p) => p.slug === slug)?.name ?? "-";
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex gap-1.5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex flex-wrap gap-1.5">
           {filters.map((f) => (
             <button
               key={f}
@@ -88,7 +124,7 @@ export default function MembersManager() {
           ))}
         </div>
         <input
-          className="input !w-auto min-w-[14rem] flex-1 sm:flex-none"
+          className="input w-full min-w-0 sm:w-auto sm:min-w-[14rem] sm:flex-1"
           placeholder="Buscar nome, e-mail, RA…"
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -105,7 +141,7 @@ export default function MembersManager() {
         {shown.length === 0 && <li className="py-6 text-sm text-muted">Nenhum associado nesta lista.</li>}
         {shown.map((m) => (
           <li key={m.id} className="py-5">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
               <div className="min-w-0">
                 <p className="font-semibold">
                   {m.nome ?? "(sem nome)"}{" "}
@@ -122,7 +158,7 @@ export default function MembersManager() {
                   {m.ativo_ate && ` · válido até ${new Date(m.ativo_ate + "T12:00:00").toLocaleDateString("pt-BR")}`}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">
                 {m.telefone && (
                   <a
                     className="btn-ghost btn-sm"
@@ -139,6 +175,15 @@ export default function MembersManager() {
                 {m.status === "ativo" && (
                   <button className="btn-ghost btn-sm" onClick={() => rpc("admin_deactivate_member", m.id)}>
                     Desativar
+                  </button>
+                )}
+                {m.id !== currentUserId && (
+                  <button
+                    className="btn-ghost btn-sm"
+                    onClick={() => toggleAdmin(m)}
+                    disabled={busyId === m.id}
+                  >
+                    {busyId === m.id ? "Salvando…" : m.is_admin ? "Remover admin" : "Tornar admin"}
                   </button>
                 )}
               </div>

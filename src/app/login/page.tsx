@@ -48,11 +48,18 @@ export default function LoginPage() {
       });
 
       if (resetError) {
-        setError("Não foi possível enviar o link. Confira o e-mail e tente novamente.");
+        const reason = resetError.message.toLowerCase();
+        if (reason.includes("redirect")) {
+          setError("A URL de redefinição não está autorizada no Supabase. Adicione a URL desta página em Authentication → URL Configuration → Redirect URLs.");
+        } else if (reason.includes("rate limit") || reason.includes("too many requests")) {
+          setError("O limite de envio de e-mails do Supabase foi atingido. Aguarde e tente novamente.");
+        } else {
+          setError(`O Supabase não aceitou o pedido de redefinição: ${resetError.message}`);
+        }
         return;
       }
 
-      setMessage("Se houver uma conta com esse e-mail, você receberá um link para redefinir a senha.");
+      setMessage("Se houver uma conta com esse e-mail, você receberá um link para redefinir a senha. Confira também a caixa de spam.");
     } catch {
       setError("Não foi possível conectar ao serviço. Tente novamente.");
     } finally {
@@ -88,9 +95,12 @@ export default function LoginPage() {
           </p>
         )}
         {message && (
-          <p role="status" className="text-sm text-brand">
-            {message}
-          </p>
+          <div role="status" className="space-y-2 text-sm">
+            <p className="text-brand">{message}</p>
+            <p className="text-muted">
+              Se o e-mail não chegar, o administrador deve verificar o SMTP e os limites de envio em Authentication no Supabase.
+            </p>
+          </div>
         )}
         <button className="btn-primary w-full" disabled={loading || resetLoading}>
           {loading ? "Entrando…" : "Entrar"}
