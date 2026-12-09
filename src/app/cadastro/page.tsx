@@ -58,21 +58,25 @@ function CadastroForm() {
     });
     setLoading(false);
 
-    if (err || !data.user || data.user.identities?.length === 0) {
-      const message = err?.message?.toLowerCase() ?? "";
-      if (message.includes("password")) {
-        setError("A senha precisa ter pelo menos 6 caracteres.");
-      } else if (message.includes("rate limit") || message.includes("too many")) {
-        setError("Muitas tentativas. Aguarde alguns minutos e tente novamente.");
-      } else if (message.includes("email") && (message.includes("invalid") || message.includes("valid"))) {
-        setError("Informe um e-mail válido.");
-      } else if (data.user?.identities?.length === 0) {
-        setError("Este e-mail já está cadastrado. Use a opção Entrar ou recuperar sua senha.");
-      } else if (err?.message) {
-        setError(`Não foi possível concluir o cadastro: ${err.message}`);
-      } else {
-        setError("Não foi possível concluir o cadastro. Tente novamente.");
-      }
+    if (err) {
+      console.error("Erro no cadastro:", err.message);
+      const m = err.message;
+      setError(
+        /already registered|already been registered|user_already_exists/i.test(m)
+          ? "Este e-mail já tem cadastro. Use a opção Entrar."
+          : /password/i.test(m)
+          ? "A senha não foi aceita. Use pelo menos 6 caracteres."
+          : /rate limit|too many|seconds/i.test(m)
+          ? "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo."
+          : /sending|smtp|confirmation email/i.test(m)
+          ? "Não foi possível enviar o e-mail de confirmação, então o cadastro não foi criado. Fale com a atlética pelo WhatsApp."
+          : `Não foi possível concluir o cadastro. (${m})`
+      );
+      return;
+    }
+    // E-mail que já existe: o Supabase devolve um usuário sem identidades, sem erro
+    if (!data.user || data.user.identities?.length === 0) {
+      setError("Este e-mail já tem cadastro. Use a opção Entrar.");
       return;
     }
 
