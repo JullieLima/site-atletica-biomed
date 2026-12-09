@@ -49,7 +49,9 @@ export default function LoginPage() {
 
       if (resetError) {
         const reason = resetError.message.toLowerCase();
-        if (reason.includes("redirect")) {
+        if (reason.includes("unexpected token '<'") || reason.includes('unexpected token "<"')) {
+          setError("A API do Supabase respondeu uma página HTML em vez de JSON. Confira se NEXT_PUBLIC_SUPABASE_URL contém a Project URL correta (não a URL do site) e, no Netlify, publique novamente após corrigir as variáveis de ambiente.");
+        } else if (reason.includes("redirect")) {
           setError("A URL de redefinição não está autorizada no Supabase. Adicione a URL desta página em Authentication → URL Configuration → Redirect URLs.");
         } else if (reason.includes("rate limit") || reason.includes("too many requests")) {
           setError("O limite de envio de e-mails do Supabase foi atingido. Aguarde e tente novamente.");
