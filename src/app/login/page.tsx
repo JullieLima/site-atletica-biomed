@@ -18,10 +18,15 @@ export default function LoginPage() {
     const sb = getSupabase();
     if (!sb) return setError("O login ainda não está disponível.");
     setLoading(true);
-    const { error: err } = await sb.auth.signInWithPassword({ email: email.trim(), password });
+    const { data, error: err } = await sb.auth.signInWithPassword({ email: email.trim(), password });
+    if (err || !data.user) {
+      setLoading(false);
+      return setError("E-mail ou senha incorretos.");
+    }
+    // Administradores vão direto para o painel; os demais, para a área do associado
+    const { data: prof } = await sb.from("profiles").select("is_admin").eq("id", data.user.id).maybeSingle();
     setLoading(false);
-    if (err) return setError("E-mail ou senha incorretos.");
-    router.push("/area-do-associado");
+    router.push(prof?.is_admin ? "/admin" : "/area-do-associado");
   }
 
   return (
