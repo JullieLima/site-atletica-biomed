@@ -41,7 +41,7 @@ Sem o Supabase configurado o site abre, mas cadastro, login e painel não funcio
 1. Crie um projeto em supabase.com.
 2. **SQL Editor** → cole todo o `supabase/schema.sql` → Run. Ele cria tabelas, regras de segurança, o bucket de fotos `media`, os 4 planos e a modalidade Vôlei feminino. Pode rodar de novo sem problema.
 3. **Project Settings → API**: copie `Project URL` e `anon public key` para o `.env.local`.
-4. **Authentication → URL Configuration**: em *Site URL* coloque a URL do Netlify e adicione `http://localhost:3000` em *Redirect URLs*.
+4. **Authentication → URL Configuration**: em *Site URL* coloque a URL do Netlify e adicione `http://localhost:3000` e `http://localhost:3000/redefinir-senha` em *Redirect URLs*. Para produção, adicione também `https://SEU-SITE.netlify.app/redefinir-senha` (ou o domínio próprio usado no site).
 5. **Authentication → Providers → Email**: se quiser que o associado entre logo após o cadastro, desligue *Confirm email*. Ligado, a pessoa precisa confirmar o e-mail antes do primeiro login (mais seguro).
 6. Crie a sua conta pelo site (`/cadastro`) e rode no SQL Editor, trocando o e-mail:
 

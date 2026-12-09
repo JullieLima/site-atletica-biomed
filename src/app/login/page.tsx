@@ -2,19 +2,23 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 
 export default function LoginPage() {
   const router = useRouter();
+  const emailInput = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setMessage(null);
     const sb = getSupabase();
     if (!sb) return setError("O login ainda não está disponível.");
     setLoading(true);
@@ -29,24 +33,66 @@ export default function LoginPage() {
     router.push(prof?.is_admin ? "/admin" : "/area-do-associado");
   }
 
+  async function onForgotPassword() {
+    setError(null);
+    setMessage(null);
+    if (!emailInput.current?.reportValidity()) return;
+
+    const sb = getSupabase();
+    if (!sb) return setError("A recuperação de senha ainda não está disponível.");
+
+    setResetLoading(true);
+    try {
+      const { error: resetError } = await sb.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/redefinir-senha`,
+      });
+
+      if (resetError) {
+        setError("Não foi possível enviar o link. Confira o e-mail e tente novamente.");
+        return;
+      }
+
+      setMessage("Se houver uma conta com esse e-mail, você receberá um link para redefinir a senha.");
+    } catch {
+      setError("Não foi possível conectar ao serviço. Tente novamente.");
+    } finally {
+      setResetLoading(false);
+    }
+  }
+
   return (
     <section className="container-page section flex justify-center">
       <form onSubmit={onSubmit} className="card w-full max-w-md space-y-5">
         <h1 className="text-2xl font-extrabold tracking-tight">Entrar</h1>
         <div>
           <label className="label" htmlFor="email">E-mail</label>
-          <input id="email" className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+          <input ref={emailInput} id="email" className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
         </div>
         <div>
           <label className="label" htmlFor="senha">Senha</label>
           <input id="senha" className="input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+        </div>
+        <div className="-mt-2 text-right">
+          <button
+            type="button"
+            className="text-sm text-brand hover:underline disabled:opacity-60"
+            onClick={onForgotPassword}
+            disabled={loading || resetLoading}
+          >
+            {resetLoading ? "Enviando link…" : "Esqueceu a senha?"}
+          </button>
         </div>
         {error && (
           <p role="alert" className="text-sm text-red-400">
             {error}
           </p>
         )}
-        <button className="btn-primary w-full" disabled={loading}>
+        {message && (
+          <p role="status" className="text-sm text-brand">
+            {message}
+          </p>
+        )}
+        <button className="btn-primary w-full" disabled={loading || resetLoading}>
           {loading ? "Entrando…" : "Entrar"}
         </button>
         <p className="text-center text-sm text-muted">
